@@ -52,7 +52,6 @@ The system aims to improve equipment tracking and support efficient maintenance 
 - Equipment statistics.
 - Flagged equipment for quick access.
 
-Note: Inventory, Transfers, and Statistics are currently frontend-only modules.
 
 ## Installation
 
@@ -198,8 +197,6 @@ bme-managment-system/
 - **GitHub:** https://github.com/bmekawthar
 - **Repository:** https://github.com/bmekawthar/bme-managment-system
 - **Frontend Deployment:** https://bme-managment-system.vercel.app
-
-Note: The frontend is deployed on Vercel. The backend and MongoDB database are currently configured for local development.
 
 ## Acknowledgments
 
