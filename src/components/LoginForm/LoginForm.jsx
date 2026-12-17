@@ -1,21 +1,60 @@
-import useForm from "../../Hooks/useForm";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 import "./LoginForm.css";
-export default function LoginForm() {
-  const { values, loading, error, handleChange, handleSubmit } = useForm(
-    { email: "", password: "" },
-    async (values) => {
-      console.log("Logging in with:", values);
 
-      if (
-        values.email === "admin@akalilhospital.com" &&
-        values.password === "Pass123@"
-      ) {
-        console.log("Login successful");
-      } else {
-        throw new Error("Invalid email or password");
+const REACT_APP_API_URL = "http://localhost:3000";
+
+export default function LoginForm() {
+  const [values, setValues] = useState({
+    email: "",
+    password: ""
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  // Handle input changes
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setValues((prev) => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  // Handle form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setError("");
+
+    try {
+      setLoading(true);
+
+      const response = await axios.post(
+        `${REACT_APP_API_URL}/api/users/signin`,
+        values,
+        {
+          withCredentials: true
+        }
+      );
+
+      if (response.data.success) {
+        navigate("/");
       }
+
+    } catch (error) {
+      setError(
+        error.response?.data?.message || "Invalid email or password"
+      );
+
+    } finally {
+      setLoading(false);
     }
-  );
+  };
 
   return (
     <form onSubmit={handleSubmit}>
@@ -52,6 +91,10 @@ export default function LoginForm() {
       <button type="submit" disabled={loading}>
         {loading ? "Logging in..." : "Login"}
       </button>
+
+      <p className="signup-link">
+        Don't have an account? <Link to="/signup">Sign Up</Link>
+      </p>
     </form>
   );
 }

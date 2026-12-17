@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import Footer from "../components/Footer/Footer";
+import PMRecordCard from "../components/PMRecordCard/PMRecordCard";
 
 import {
   getPMRecords,
@@ -16,29 +17,38 @@ function PMHistory() {
 
   const [records, setRecords] = useState([]);
   const [schedule, setSchedule] = useState(null);
+  const [loading, setLoading] = useState(true);
 
+  // Load PM records and schedule from Backend
   useEffect(() => {
-    const savedRecords = getPMRecords();
-    const savedSchedules = getPMSchedules();
+    const loadPMHistory = async () => {
+      try {
+        const savedRecords = await getPMRecords(equipmentId);
+        const savedSchedules = await getPMSchedules();
 
-    setRecords(savedRecords);
+        const selectedSchedule = savedSchedules.find(
+          (item) => String(item.equipmentId) === String(equipmentId)
+        );
 
-    const selectedSchedule = savedSchedules.find(
-      (item) => String(item.equipmentId) === equipmentId
-    );
+        setRecords(savedRecords);
+        setSchedule(selectedSchedule || null);
 
-    setSchedule(selectedSchedule);
+      } catch (error) {
+        console.log(
+          error.response ? error.response.data : error
+        );
+
+        setRecords([]);
+        setSchedule(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadPMHistory();
   }, [equipmentId]);
 
-  const equipmentRecords = records
-    .filter(
-      (record) => String(record.equipmentId) === equipmentId
-    )
-    .sort((a, b) =>
-      b.completionDate.localeCompare(a.completionDate)
-    );
-
-  const equipmentInfo = schedule || equipmentRecords[0];
+  const equipmentInfo = schedule;
 
   return (
     <div className="pm-page-history">
@@ -48,7 +58,7 @@ function PMHistory() {
           <button
             type="button"
             className="pm-page-history-back"
-            onClick={() => navigate("/pm")}
+            onClick={() => navigate(-1)}
           >
             ← Back to PM
           </button>
@@ -92,104 +102,26 @@ function PMHistory() {
             </div>
 
             <span className="pm-page-record-count">
-              {equipmentRecords.length} Records
+              {records.length} Records
             </span>
           </div>
 
-          {equipmentRecords.length === 0 ? (
+          {loading ? (
+            <div className="pm-page-empty-message">
+              Loading...
+            </div>
+          ) : records.length === 0 ? (
             <div className="pm-page-empty-message">
               No preventive maintenance records for this equipment yet.
             </div>
           ) : (
-            <div className="pm-page-record-list">
-
-              {equipmentRecords.map((record, index) => (
-                <article
-                  className="pm-page-record-card"
-                  key={index}
-                >
-
-                  <div className="pm-page-record-date">
-                    <span>PM COMPLETION DATE</span>
-                    <strong>{record.completionDate}</strong>
-                  </div>
-
-                  <div className="pm-page-record-summary">
-                    <div className="pm-page-summary-item">
-                      <span>Overall Result</span>
-
-                      <strong
-                        className={
-                          record.overallResult === "Satisfactory"
-                            ? "pm-page-result-good"
-                            : "pm-page-result-follow"
-                        }
-                      >
-                        {record.overallResult}
-                      </strong>
-                    </div>
-
-                    <div className="pm-page-summary-item">
-                      <span>Performed By</span>
-                      <strong>{record.performedBy}</strong>
-                    </div>
-                  </div>
-
-                  <div className="pm-page-report-body">
-
-                    <div className="pm-page-record-group">
-                      <h4>Maintenance Information</h4>
-
-                      <div className="pm-page-record-grid">
-                        <div className="pm-page-record-item full-width">
-                          <span>Work Performed</span>
-                          <strong>{record.workPerformed}</strong>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pm-page-record-group">
-                      <h4>Inspection & Results</h4>
-
-                      <div className="pm-page-record-grid">
-                        <div className="pm-page-record-item full-width">
-                          <span>Inspection Results</span>
-                          <strong>{record.inspectionResults}</strong>
-                        </div>
-
-                        <div className="pm-page-record-item full-width">
-                          <span>Findings</span>
-                          <strong>{record.findings || "None"}</strong>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pm-page-record-group">
-                      <h4>Actions & Recommendations</h4>
-
-                      <div className="pm-page-record-grid">
-                        <div className="pm-page-record-item">
-                          <span>Actions Taken</span>
-                          <strong>{record.actionsTaken || "None"}</strong>
-                        </div>
-
-                        <div className="pm-page-record-item">
-                          <span>Recommendations</span>
-                          <strong>{record.recommendations || "None"}</strong>
-                        </div>
-
-                        <div className="pm-page-record-item full-width">
-                          <span>Additional Notes</span>
-                          <strong>{record.notes || "None"}</strong>
-                        </div>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
+            <div className="pm-record-card-list">
+              {records.map((record) => (
+                <PMRecordCard
+                  key={record._id}
+                  record={record}
+                />
               ))}
-
             </div>
           )}
 

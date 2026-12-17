@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 import Footer from "../components/Footer/Footer";
-import { getDepartments } from "../Utils/departmentUtils";
 import { getEquipment } from "../Utils/equipmentUtils";
 
 import "./Statistics.css";
+
+const REACT_APP_API_URL = "http://localhost:3000";
 
 export default function Statistics() {
   const navigate = useNavigate();
@@ -14,11 +16,36 @@ export default function Statistics() {
   const [equipment, setEquipment] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
 
+  // Load departments and equipment
   useEffect(() => {
-    setDepartments(getDepartments());
-    setEquipment(getEquipment());
+    const loadStatisticsData = async () => {
+      try {
+        const departmentResponse = await axios.get(
+          `${REACT_APP_API_URL}/api/departments/getDepartments`,
+          {
+            withCredentials: true
+          }
+        );
+
+        const savedEquipment = await getEquipment();
+
+        setDepartments(departmentResponse.data.data);
+        setEquipment(savedEquipment);
+
+      } catch (error) {
+        console.log(
+          error.response ? error.response.data : error
+        );
+
+        setDepartments([]);
+        setEquipment([]);
+      }
+    };
+
+    loadStatisticsData();
   }, []);
 
+  // Filter equipment by category
   const filteredEquipment =
     selectedCategory === "All"
       ? equipment
@@ -26,6 +53,7 @@ export default function Statistics() {
           (item) => item.category === selectedCategory
         );
 
+  // Calculate equipment statistics
   const workingEquipment = filteredEquipment.filter(
     (item) =>
       item.status === "Available" ||
@@ -51,7 +79,7 @@ export default function Statistics() {
           <h1>Statistics</h1>
 
           <p className="statistics-description">
-            Overview of medical equipment across Akalil Hospital.
+            Overview of medical equipment across BME Management System.
           </p>
 
           <div className="statistics-filter">
@@ -110,10 +138,16 @@ export default function Statistics() {
                   <tbody>
                     {departments.map((department) => {
                       const departmentEquipment =
-                        filteredEquipment.filter(
-                          (item) =>
-                            item.departmentId === department.id
-                        );
+                        filteredEquipment.filter((item) => {
+                          const departmentId =
+                            item.departmentId?._id ||
+                            item.departmentId;
+
+                          return (
+                            String(departmentId) ===
+                            String(department._id)
+                          );
+                        });
 
                       const departmentWorking =
                         departmentEquipment.filter(
@@ -129,7 +163,7 @@ export default function Statistics() {
                         );
 
                       return (
-                        <tr key={department.id}>
+                        <tr key={department._id}>
                           <td>{department.name}</td>
                           <td>{departmentEquipment.length}</td>
                           <td>{departmentWorking.length}</td>

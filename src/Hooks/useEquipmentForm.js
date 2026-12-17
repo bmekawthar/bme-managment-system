@@ -32,7 +32,7 @@ function useEquipmentForm() {
       ...item,
     });
 
-    setEditingEquipmentId(item.id);
+    setEditingEquipmentId(item._id);
     setShowEquipmentForm(true);
     setCalendarField(null);
   };

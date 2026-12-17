@@ -1,9 +1,16 @@
-export const saveEquipment = (equipment) => {
-  localStorage.setItem("equipment", JSON.stringify(equipment));
-};
+import axios from "axios";
 
-export const getEquipment = () => {
-  const equipment = localStorage.getItem("equipment");
-  console.log("get equipment", equipment);
-  return equipment ? JSON.parse(equipment) : [];
-};
+// Backend URL
+const REACT_APP_API_URL = "http://localhost:3000";
+
+// Get All Equipment from Backend
+export async function getEquipment() {
+  const response = await axios.get(
+    `${REACT_APP_API_URL}/api/equipment/getEquipments`,
+    {
+      withCredentials: true
+    }
+  );
+
+  return response.data.equipments;
+}

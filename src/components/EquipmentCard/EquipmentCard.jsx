@@ -59,7 +59,7 @@ function EquipmentCard({
 
           <button
             className="delete-equipment-button"
-            onClick={() => onDelete(item.id)}
+            onClick={() => onDelete(item._id)}
           >
             Delete
           </button>
@@ -77,7 +77,7 @@ function EquipmentCard({
                 ? "favorite-button active"
                 : "favorite-button"
             }
-            onClick={() => onFavorite(item.id)}
+            onClick={() => onFavorite(item._id)}
             title="Add to Favorites"
           >
             {isFavorite ? "★" : "☆"}

@@ -1,5 +1,5 @@
 /* =====================================
-   AKALIL HOSPITAL - PM HISTORY PAGE
+   PM HISTORY PAGE
 ===================================== */
 
 .pm-page-history {
@@ -167,154 +167,6 @@
   white-space: nowrap;
 }
 
-/* RECORD LIST */
-
-.pm-page-record-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* REPORT CARD */
-
-.pm-page-record-card {
-  overflow: hidden;
-  background: #FFFFFF;
-  border: 1px solid #D4DEEA;
-  border-radius: 11px;
-  box-shadow: 0 4px 13px rgba(23, 63, 97, 0.08);
-}
-
-/* DATE */
-
-.pm-page-record-date {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 18px 15px 20px;
-  text-align: center;
-  background: #17466B;
-  border-bottom: 4px solid #A77BCA;
-}
-
-.pm-page-record-date span {
-  color: #E9DDF3;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 1.3px;
-}
-
-.pm-page-record-date strong {
-  color: #FFFFFF;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-}
-
-/* RECORD SUMMARY */
-
-.pm-page-record-summary {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: #F4F7FB;
-  border-bottom: 1px solid #DCE3EC;
-}
-
-.pm-page-summary-item {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 15px 20px;
-}
-
-.pm-page-summary-item + .pm-page-summary-item {
-  border-left: 1px solid #DCE3EC;
-}
-
-.pm-page-summary-item span {
-  color: #52677F;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.pm-page-summary-item strong {
-  color: #173F61;
-  font-size: 17px;
-  font-weight: 800;
-}
-
-.pm-page-summary-item .pm-page-result-good {
-  color: #176B48;
-}
-
-.pm-page-summary-item .pm-page-result-follow {
-  color: #A05224;
-}
-
-/* REPORT DETAILS */
-
-.pm-page-report-body {
-  padding: 7px 21px 17px;
-}
-
-.pm-page-record-group {
-  padding: 16px 0;
-  border-bottom: 1px solid #DCE3EC;
-}
-
-.pm-page-record-group:last-child {
-  border-bottom: none;
-  padding-bottom: 5px;
-}
-
-.pm-page-record-group h4 {
-  margin: 0 0 13px;
-  padding: 3px 0 3px 12px;
-  border-left: 5px solid #A77BCA;
-  color: #173F61;
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: 0.1px;
-}
-
-.pm-page-record-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.pm-page-record-item {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 13px 15px;
-  background: #F3F6FA;
-  border: 1px solid #D7E0EA;
-  border-left: 4px solid #A77BCA;
-  border-radius: 8px;
-}
-
-.pm-page-record-item.full-width {
-  grid-column: 1 / -1;
-}
-
-.pm-page-record-item span {
-  color: #40566F;
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.pm-page-record-item strong {
-  color: #172F49;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
 /* EMPTY MESSAGE */
 
 .pm-page-empty-message {
@@ -356,10 +208,6 @@
   .pm-page-history-section-header h3 {
     font-size: 21px;
   }
-
-  .pm-page-record-date strong {
-    font-size: 23px;
-  }
 }
 
 @media (max-width: 520px) {
@@ -386,37 +234,5 @@
   .pm-page-record-count {
     padding: 7px 10px;
     font-size: 12px;
-  }
-
-  .pm-page-record-date strong {
-    font-size: 22px;
-  }
-
-  .pm-page-summary-item {
-    padding: 12px;
-  }
-
-  .pm-page-report-body {
-    padding: 5px 13px 14px;
-  }
-
-  .pm-page-record-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .pm-page-record-item.full-width {
-    grid-column: 1 / -1;
-  }
-
-  .pm-page-record-group h4 {
-    font-size: 17px;
-  }
-
-  .pm-page-record-item span {
-    font-size: 14px;
-  }
-
-  .pm-page-record-item strong {
-    font-size: 16px;
   }
 }

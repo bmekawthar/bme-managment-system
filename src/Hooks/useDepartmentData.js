@@ -1,47 +1,53 @@
 import { useState, useEffect } from "react";
+import axios from "axios";
 
-import {
-  getDepartments,
-  saveDepartments,
-} from "../Utils/departmentUtils";
-
+import { getDepartments } from "../Utils/departmentUtils";
 import { getFavorites } from "../Utils/favoriteUtils";
-
-import { getEquipment } from "../Utils/equipmentUtils";
-
 import { getTransfers } from "../Utils/transferUtils";
 
-function useDepartmentData() {
-  const [departments, setDepartments] = useState([
-    { id: 1, name: "Emergency Department" },
-  ]);
+const REACT_APP_API_URL = "http://localhost:3000";
 
+function useDepartmentData() {
+  const [departments, setDepartments] = useState([]);
   const [equipment, setEquipment] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const [transfers, setTransfers] = useState([]);
 
   useEffect(() => {
-    const savedDepartments = getDepartments();
-    const savedEquipment = getEquipment();
+    const loadData = async () => {
+
+      // Load Departments from Backend
+      try {
+        const savedDepartments = await getDepartments();
+        setDepartments(savedDepartments);
+      } catch (error) {
+        console.log(error);
+      }
+
+      // Load Equipment from Backend
+      try {
+        const equipmentResponse = await axios.get(
+          `${REACT_APP_API_URL}/api/equipment/getEquipments`,
+          {
+            withCredentials: true
+          }
+        );
+
+        setEquipment(equipmentResponse.data.equipments);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    loadData();
+
+    // Load Frontend-only Data
     const savedFavorites = getFavorites();
     const savedTransfers = getTransfers();
 
-    if (savedDepartments.length > 0) {
-      setDepartments(savedDepartments);
-    } else {
-      const initialDepartments = [
-        { id: 1, name: "Emergency Department" },
-      ];
-
-      setDepartments(initialDepartments);
-      saveDepartments(initialDepartments);
-    }
-
-    const favoriteIds = savedFavorites.map((item) => item.id);
-
-    setEquipment(savedEquipment);
-    setFavorites(favoriteIds);
+    setFavorites(savedFavorites);
     setTransfers(savedTransfers);
+
   }, []);
 
   return {
@@ -52,7 +58,7 @@ function useDepartmentData() {
     favorites,
     setFavorites,
     transfers,
-    setTransfers,
+    setTransfers
   };
 }
 

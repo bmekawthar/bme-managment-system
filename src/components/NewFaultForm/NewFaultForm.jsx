@@ -18,18 +18,31 @@ function NewFaultForm({
   const [reportedDate, setReportedDate] = useState(new Date());
   const [showCalendar, setShowCalendar] = useState(false);
 
+  // Selected Equipment
   const selectedEquipment = equipment.find(
-    (item) => String(item.id) === selectedEquipmentId
+    (item) => String(item._id) === selectedEquipmentId
   );
+
+  // Selected Department
+  const departmentId = selectedEquipment
+    ? selectedEquipment.departmentId?._id ||
+      selectedEquipment.departmentId
+    : null;
 
   const selectedDepartment = selectedEquipment
     ? departments.find(
         (department) =>
-          String(department.id) ===
-          String(selectedEquipment.departmentId)
+          String(department._id) === String(departmentId)
       )
     : null;
 
+  const departmentName = selectedEquipment
+    ? selectedEquipment.departmentId?.name ||
+      selectedDepartment?.name ||
+      ""
+    : "";
+
+  // Format Date
   function formatDate(date) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -38,6 +51,7 @@ function NewFaultForm({
     return `${year}-${month}-${day}`;
   }
 
+  // Select Reported Date
   function handleSelectedDate(date) {
     if (date) {
       setReportedDate(date);
@@ -45,7 +59,8 @@ function NewFaultForm({
     }
   }
 
-  function handleSubmit(event) {
+  // Submit New Fault
+  async function handleSubmit(event) {
     event.preventDefault();
 
     if (
@@ -58,20 +73,18 @@ function NewFaultForm({
     }
 
     const newFault = {
-      equipmentId: selectedEquipment.id,
-      equipmentName: selectedEquipment.equipmentName,
-      equipmentCode: selectedEquipment.equipmentCode,
-      department: selectedDepartment
-        ? selectedDepartment.name
-        : "Unknown",
+      equipmentId: selectedEquipment._id,
       reportedDate: formatDate(reportedDate),
       reportedBy: reportedBy.trim(),
       faultDescription: faultDescription.trim(),
       assignedEngineer: assignedEngineer.trim()
     };
 
-    onAddFault(newFault);
-    onCancel();
+    const saved = await onAddFault(newFault);
+
+    if (saved) {
+      onCancel();
+    }
   }
 
   return (
@@ -99,7 +112,7 @@ function NewFaultForm({
               <option value="">Select Equipment</option>
 
               {equipment.map((item) => (
-                <option key={item.id} value={item.id}>
+                <option key={item._id} value={item._id}>
                   {item.equipmentName}
                 </option>
               ))}
@@ -171,11 +184,7 @@ function NewFaultForm({
             <input
               id="cm-department"
               type="text"
-              value={
-                selectedDepartment
-                  ? selectedDepartment.name
-                  : ""
-              }
+              value={departmentName}
               readOnly
               placeholder="Automatically displayed"
             />

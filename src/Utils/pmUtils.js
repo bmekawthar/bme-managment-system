@@ -1,54 +1,71 @@
-export const savePMSchedules = (schedules) => {
-  localStorage.setItem("pmSchedules", JSON.stringify(schedules));
-};
+import axios from "axios";
 
-export const getPMSchedules = () => {
-  const schedules = localStorage.getItem("pmSchedules");
+// Backend URL
+const REACT_APP_API_URL = "http://localhost:3000";
 
-  return schedules ? JSON.parse(schedules) : [];
-};
-
-export const hasPMSchedule = (schedules, equipmentId) => {
-  return schedules.some(
-    (schedule) =>
-      String(schedule.equipmentId) === String(equipmentId)
-  );
-};
-
-export const addPMSchedule = (schedules, newSchedule) => {
-  if (hasPMSchedule(schedules, newSchedule.equipmentId)) {
-    return schedules;
-  }
-
-  return schedules.concat(newSchedule);
-};
-
-export const updatePMSchedule = (
-  schedules,
-  equipmentId,
-  updatedSchedule
-) => {
-  return schedules.map((schedule) => {
-    if (
-      String(schedule.equipmentId) === String(equipmentId)
-    ) {
-      return updatedSchedule;
+// Get All PM Schedules
+export async function getPMSchedules() {
+  const response = await axios.get(
+    `${REACT_APP_API_URL}/api/pm/schedules`,
+    {
+      withCredentials: true
     }
+  );
 
-    return schedule;
-  });
-};
+  return response.data.data;
+}
 
-export const savePMRecords = (records) => {
-  localStorage.setItem("pmRecords", JSON.stringify(records));
-};
+// Add PM Schedule
+export async function addPMSchedule(newSchedule) {
+  const response = await axios.post(
+    `${REACT_APP_API_URL}/api/pm/schedules`,
+    {
+      equipmentId: newSchedule.equipmentId,
+      lastPMDate: newSchedule.lastPMDate,
+      pmInterval: newSchedule.pmInterval,
+      assignedEngineer: newSchedule.assignedEngineer
+    },
+    {
+      withCredentials: true
+    }
+  );
 
-export const getPMRecords = () => {
-  const records = localStorage.getItem("pmRecords");
+  return response.data.data;
+}
 
-  return records ? JSON.parse(records) : [];
-};
+// Get PM Records for a Specific Equipment
+export async function getPMRecords(equipmentId) {
+  const response = await axios.get(
+    `${REACT_APP_API_URL}/api/pm/records`,
+    {
+      params: { equipmentId },
+      withCredentials: true
+    }
+  );
 
-export const addPMRecord = (records, newRecord) => {
-  return records.concat(newRecord);
-};
+  return response.data.data;
+}
+
+// Add PM Record
+export async function addPMRecord(newRecord) {
+  const response = await axios.post(
+    `${REACT_APP_API_URL}/api/pm/records`,
+    {
+      pmSchedule: newRecord.pmSchedule,
+      completionDate: newRecord.completionDate,
+      performedBy: newRecord.performedBy,
+      workPerformed: newRecord.workPerformed,
+      inspectionResults: newRecord.inspectionResults,
+      findings: newRecord.findings,
+      actionsTaken: newRecord.actionsTaken,
+      recommendations: newRecord.recommendations,
+      additionalNotes: newRecord.notes,
+      overallResult: newRecord.overallResult
+    },
+    {
+      withCredentials: true
+    }
+  );
+
+  return response.data.data;
+}

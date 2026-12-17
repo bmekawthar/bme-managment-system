@@ -34,16 +34,18 @@
 
 .pm-table-container {
   width: 100%;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   border: 1px solid #E8DDF0;
   border-radius: 10px;
 }
 
 .pm-schedule-table {
   width: 100%;
-  min-width: 0;
+  min-width: 1100px;
   table-layout: auto;
 }
+
 /* Table Header */
 .pm-schedule-table th {
   background-color: #F8EDF7;
@@ -64,8 +66,6 @@
   white-space: nowrap;
   vertical-align: middle;
 }
-
-
 
 .pm-schedule-table tbody tr:last-child td {
   border-bottom: none;

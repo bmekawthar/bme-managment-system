@@ -10,14 +10,11 @@ import { getEquipment } from "../Utils/equipmentUtils";
 
 import {
   getPMSchedules,
-  savePMSchedules,
-  addPMSchedule,
-  updatePMSchedule
+  addPMSchedule
 } from "../Utils/pmUtils";
 
 import {
-  formatDate,
-  calculateNextPMDate
+  formatDate
 } from "../Utils/pmDateUtils";
 
 import "./PM.css";
@@ -31,35 +28,47 @@ function PM() {
 
   // Load equipment and PM schedules
   useEffect(() => {
-    const savedEquipment = getEquipment();
-    const savedSchedules = getPMSchedules();
+    const loadPMData = async () => {
+      try {
+        const savedEquipment = await getEquipment();
+        const savedSchedules = await getPMSchedules();
 
-    const updatedSchedules = savedSchedules.map((schedule) => {
-      const equipmentItem = savedEquipment.find(
-        (item) =>
-          String(item.id) === String(schedule.equipmentId)
-      );
+        const updatedSchedules = savedSchedules.map((schedule) => {
+          const equipmentItem = savedEquipment.find(
+            (item) =>
+              String(item._id) === String(schedule.equipmentId)
+          );
 
-      if (equipmentItem) {
-        return {
-          ...schedule,
-          serialNumber: equipmentItem.serialNumber
-        };
+          if (equipmentItem) {
+            return {
+              ...schedule,
+              serialNumber: equipmentItem.serialNumber
+            };
+          }
+
+          return schedule;
+        });
+
+        setEquipment(savedEquipment);
+        setPMSchedules(updatedSchedules);
+
+      } catch (error) {
+        console.log(
+          error.response ? error.response.data : error
+        );
+
+        setEquipment([]);
+        setPMSchedules([]);
       }
+    };
 
-      return schedule;
-    });
-
-    setEquipment(savedEquipment);
-    setPMSchedules(updatedSchedules);
-
-    savePMSchedules(updatedSchedules);
+    loadPMData();
   }, []);
 
   // Add a new PM schedule
-  const handleAddSchedule = (event, equipmentId) => {
+  const handleAddSchedule = async (event, equipmentId) => {
     const selectedEquipment = equipment.find(
-      (item) => String(item.id) === equipmentId
+      (item) => String(item._id) === String(equipmentId)
     );
 
     if (!selectedEquipment) {
@@ -71,107 +80,40 @@ function PM() {
     const assignedEngineer =
       event.target.elements.assignedEngineer.value;
 
-    const nextPMDate = calculateNextPMDate(
-      lastPMDate,
-      pmInterval
-    );
+    try {
+      const newSchedule = await addPMSchedule({
+        equipmentId: selectedEquipment._id,
+        lastPMDate,
+        pmInterval,
+        assignedEngineer
+      });
 
-    if (!nextPMDate) {
+      setPMSchedules((previousSchedules) =>
+        previousSchedules.concat({
+          ...newSchedule,
+          serialNumber: selectedEquipment.serialNumber
+        })
+      );
+
+      return true;
+
+    } catch (error) {
+      console.log(
+        error.response ? error.response.data : error
+      );
+
       return false;
     }
-
-    const newSchedule = {
-      equipmentId: selectedEquipment.id,
-      equipmentName: selectedEquipment.equipmentName,
-      equipmentCode: selectedEquipment.equipmentCode,
-      serialNumber: selectedEquipment.serialNumber,
-      departmentName: selectedEquipment.departmentName,
-      lastPMDate: lastPMDate,
-      pmInterval: pmInterval,
-      nextPMDate: nextPMDate,
-      assignedEngineer: assignedEngineer,
-      completed: false,
-      recordPendingCompletion: false
-    };
-
-    const updatedSchedules = addPMSchedule(
-      pmSchedules,
-      newSchedule
-    );
-
-    if (updatedSchedules.length === pmSchedules.length) {
-      return false;
-    }
-
-    setPMSchedules(updatedSchedules);
-    savePMSchedules(updatedSchedules);
-
-    return true;
   };
 
-  // Determine maintenance status
-  const getScheduleStatus = (schedule) => {
-    const today = formatDate(new Date());
-
-    if (schedule.nextPMDate < today) {
-      return "Overdue";
-    }
-
-    if (schedule.nextPMDate === today) {
-      return "Due";
-    }
-
+  // Display-only schedule status
+  const getScheduleStatus = () => {
     return "Upcoming";
-  };
-
-  // Check whether the schedule is completed
-  const isScheduleCompleted = (schedule) => {
-    const today = formatDate(new Date());
-
-    return (
-      schedule.completed === true &&
-      schedule.nextPMDate > today
-    );
-  };
-
-  // Check whether a record has been saved
-  const hasCurrentRecord = (schedule) => {
-    return schedule.recordPendingCompletion === true;
   };
 
   // Open PM records
   const handleViewRecords = (schedule) => {
     navigate(`/pm-details/${schedule.equipmentId}`);
-  };
-
-  // Mark the schedule as completed
-  const handleCompletePM = (schedule) => {
-    if (!hasCurrentRecord(schedule)) {
-      return;
-    }
-
-    const updatedSchedule = {
-      equipmentId: schedule.equipmentId,
-      equipmentName: schedule.equipmentName,
-      equipmentCode: schedule.equipmentCode,
-      serialNumber: schedule.serialNumber,
-      departmentName: schedule.departmentName,
-      lastPMDate: schedule.lastPMDate,
-      pmInterval: schedule.pmInterval,
-      nextPMDate: schedule.nextPMDate,
-      assignedEngineer: schedule.assignedEngineer,
-      completed: true,
-      recordPendingCompletion: false
-    };
-
-    const updatedSchedules = updatePMSchedule(
-      pmSchedules,
-      schedule.equipmentId,
-      updatedSchedule
-    );
-
-    setPMSchedules(updatedSchedules);
-    savePMSchedules(updatedSchedules);
   };
 
   // Open maintenance history
@@ -184,23 +126,11 @@ function PM() {
     navigate("/pm-schedules");
   };
 
-  // Count schedules according to status
-  const upcomingCount = pmSchedules.filter(
-    (schedule) => getScheduleStatus(schedule) === "Upcoming"
-  ).length;
-
-  const dueCount = pmSchedules.filter(
-    (schedule) => getScheduleStatus(schedule) === "Due"
-  ).length;
-
-  const overdueCount = pmSchedules.filter(
-    (schedule) => getScheduleStatus(schedule) === "Overdue"
-  ).length;
-
   // Find schedules for the selected date
   const selectedDateSchedules = pmSchedules.filter(
     (schedule) =>
-      schedule.nextPMDate === formatDate(selectedDate)
+      formatDate(new Date(schedule.nextPMDate)) ===
+      formatDate(selectedDate)
   );
 
   const handleSelectedDate = (date) => {
@@ -215,7 +145,7 @@ function PM() {
         <button
           type="button"
           className="pm-back-button"
-          onClick={() => navigate(-1)}
+          onClick={() => navigate("/")}
         >
           ← Back
         </button>
@@ -223,9 +153,9 @@ function PM() {
         <h2>Preventive Maintenance</h2>
 
         <PMSummary
-          upcomingCount={upcomingCount}
-          dueCount={dueCount}
-          overdueCount={overdueCount}
+          upcomingCount={0}
+          dueCount={0}
+          overdueCount={0}
         />
 
         <PMScheduleForm
@@ -239,11 +169,8 @@ function PM() {
           handleSelectedDate={handleSelectedDate}
           selectedDateSchedules={selectedDateSchedules}
           getScheduleStatus={getScheduleStatus}
-          handleCompletePM={handleCompletePM}
           handleViewRecords={handleViewRecords}
           handleViewDetails={handleViewDetails}
-          isScheduleCompleted={isScheduleCompleted}
-          hasCurrentRecord={hasCurrentRecord}
         />
       </main>
 

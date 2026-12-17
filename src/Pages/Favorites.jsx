@@ -1,29 +1,79 @@
 import { useState, useEffect } from "react";
+import axios from "axios";
+
 import Header from "../components/Header/Header";
 import Footer from "../components/Footer/Footer";
 import FavoriteItem from "../components/FavoriteItem/FavoriteItem";
-import { getFavorites, removeFavorite } from "../Utils/favoriteUtils";
-import { getEquipment } from "../Utils/equipmentUtils";
+
+import {
+  getFavorites,
+  removeFavorite,
+} from "../Utils/favoriteUtils";
+
 import "./Favorites.css";
+
+const REACT_APP_API_URL = "http://localhost:3000";
 
 function Favorites() {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    const savedFavorites = getFavorites();
-    const savedEquipment = getEquipment();
+    const loadFavorites = async () => {
+      try {
+        const savedFavorites = getFavorites();
 
-    const merged = savedFavorites.map((favorite) => {
-      const equipmentItem = savedEquipment.find(
-        (item) => item.id === favorite.id
-      );
+        const [equipmentResponse, departmentResponse] = await Promise.all([
+          axios.get(
+            `${REACT_APP_API_URL}/api/equipment/getEquipments`,
+            {
+              withCredentials: true,
+            }
+          ),
 
-      return equipmentItem;
-    });
+          axios.get(
+            `${REACT_APP_API_URL}/api/departments/getDepartments`,
+            {
+              withCredentials: true,
+            }
+          ),
+        ]);
 
-    setItems(merged.filter((item) => item));
+        const savedEquipment = equipmentResponse.data.equipments;
+        const departments = departmentResponse.data.data;
+
+        const merged = savedFavorites.map((favorite) => {
+          const equipmentItem = savedEquipment.find(
+            (item) => String(item._id) === String(favorite.id)
+          );
+
+          if (!equipmentItem) return null;
+
+          const departmentId =
+            equipmentItem.departmentId?._id ||
+            equipmentItem.departmentId;
+
+          const department = departments.find(
+            (item) => String(item._id) === String(departmentId)
+          );
+
+          return {
+            ...equipmentItem,
+            id: equipmentItem._id,
+            departmentName: department ? department.name : "Not provided",
+          };
+        });
+
+        setItems(merged.filter((item) => item));
+
+      } catch (error) {
+        console.log(error.response ? error.response.data : error);
+      }
+    };
+
+    loadFavorites();
   }, []);
 
+  // Remove Favorite
   const handleRemove = (equipmentId) => {
     removeFavorite(equipmentId);
 

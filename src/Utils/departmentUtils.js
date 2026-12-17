@@ -1,22 +1,31 @@
-export const addDepartment = (departments, newDepartment) => {
-  if (!newDepartment.trim()) {
-    return departments;
-  }
+import axios from "axios";
 
-  const department = {
-    id: Date.now(),
-    name: newDepartment.trim(),
-  };
+// Backend URL
+const REACT_APP_API_URL = "http://localhost:3000";
 
-  return [...departments, department];
-};
+// Get All Departments from Backend
+export async function getDepartments() {
+  const response = await axios.get(
+    `${REACT_APP_API_URL}/api/departments/getDepartments`,
+    {
+      withCredentials: true
+    }
+  );
 
-export const saveDepartments = (departments) => {
-  localStorage.setItem("departments", JSON.stringify(departments));
-};
+  return response.data.data;
+}
 
-export const getDepartments = () => {
-  const departments = localStorage.getItem("departments");
-  console.log("get departments", departments);
-  return departments ? JSON.parse(departments) : [];
-};
+// Add Department to Backend
+export async function addDepartment(newDepartment) {
+  const response = await axios.post(
+    `${REACT_APP_API_URL}/api/departments/addDepartment`,
+    {
+      name: newDepartment.trim()
+    },
+    {
+      withCredentials: true
+    }
+  );
+
+  return response.data;
+}

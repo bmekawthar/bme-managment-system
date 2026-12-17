@@ -11,7 +11,7 @@ function PMScheduleForm({
   const [showForm, setShowForm] = useState(false);
 
   const selectedEquipment = equipment.find(
-    (item) => String(item.id) === selectedEquipmentId
+    (item) => String(item._id) === selectedEquipmentId
   );
 
   const filteredEquipment = equipment.filter((item) => {
@@ -89,7 +89,7 @@ function PMScheduleForm({
             <option value="">Select Equipment</option>
 
             {filteredEquipment.map((item) => (
-              <option key={item.id} value={item.id}>
+              <option key={item._id} value={item._id}>
                 {item.equipmentName}
               </option>
             ))}
@@ -113,7 +113,9 @@ function PMScheduleForm({
 
               <p>
                 <strong>Department:</strong>{" "}
-                {selectedEquipment.departmentName}
+                {selectedEquipment.departmentId?.name ||
+                  selectedEquipment.departmentName ||
+                  "—"}
               </p>
             </div>
           )}

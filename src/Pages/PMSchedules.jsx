@@ -4,13 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Footer from "../components/Footer/Footer";
 import PMList from "../components/PMList/PMList";
 
-import {
-  getPMSchedules,
-  savePMSchedules,
-  updatePMSchedule
-} from "../Utils/pmUtils";
-
-import { formatDate } from "../Utils/pmDateUtils";
+import { getPMSchedules } from "../Utils/pmUtils";
 
 import "./PM.css";
 
@@ -19,76 +13,33 @@ function PMSchedules() {
 
   const [pmSchedules, setPMSchedules] = useState([]);
 
-  // Load all saved PM schedules
+  // Load all PM schedules from Backend
   useEffect(() => {
-    const savedSchedules = getPMSchedules();
+    const loadPMSchedules = async () => {
+      try {
+        const savedSchedules = await getPMSchedules();
 
-    setPMSchedules(savedSchedules);
+        setPMSchedules(savedSchedules);
+      } catch (error) {
+        console.log(
+          error.response ? error.response.data : error
+        );
+
+        setPMSchedules([]);
+      }
+    };
+
+    loadPMSchedules();
   }, []);
 
-  // Determine the maintenance status
-  const getScheduleStatus = (schedule) => {
-    const today = formatDate(new Date());
-
-    if (schedule.nextPMDate < today) {
-      return "Overdue";
-    }
-
-    if (schedule.nextPMDate === today) {
-      return "Due";
-    }
-
+  // Display-only schedule status
+  const getScheduleStatus = () => {
     return "Upcoming";
-  };
-
-  // Check whether the current schedule is completed
-  const isScheduleCompleted = (schedule) => {
-    const today = formatDate(new Date());
-
-    return (
-      schedule.completed === true &&
-      schedule.nextPMDate > today
-    );
-  };
-
-  // Check whether a record has been saved
-  const hasCurrentRecord = (schedule) => {
-    return schedule.recordPendingCompletion === true;
   };
 
   // Open the PM record page
   const handleViewRecords = (schedule) => {
     navigate(`/pm-details/${schedule.equipmentId}`);
-  };
-
-  // Mark the schedule as completed
-  const handleCompletePM = (schedule) => {
-    if (!hasCurrentRecord(schedule)) {
-      return;
-    }
-
-    const updatedSchedule = {
-      equipmentId: schedule.equipmentId,
-      equipmentName: schedule.equipmentName,
-      equipmentCode: schedule.equipmentCode,
-      serialNumber: schedule.serialNumber,
-      departmentName: schedule.departmentName,
-      lastPMDate: schedule.lastPMDate,
-      pmInterval: schedule.pmInterval,
-      nextPMDate: schedule.nextPMDate,
-      assignedEngineer: schedule.assignedEngineer,
-      completed: true,
-      recordPendingCompletion: false
-    };
-
-    const updatedSchedules = updatePMSchedule(
-      pmSchedules,
-      schedule.equipmentId,
-      updatedSchedule
-    );
-
-    setPMSchedules(updatedSchedules);
-    savePMSchedules(updatedSchedules);
   };
 
   // Open the maintenance history page
@@ -112,11 +63,8 @@ function PMSchedules() {
         <PMList
           schedules={pmSchedules}
           getScheduleStatus={getScheduleStatus}
-          handleCompletePM={handleCompletePM}
           handleViewRecords={handleViewRecords}
           handleViewDetails={handleViewDetails}
-          isScheduleCompleted={isScheduleCompleted}
-          hasCurrentRecord={hasCurrentRecord}
         />
       </main>
 

@@ -5,8 +5,7 @@ import Footer from "../components/Footer/Footer";
 import NewFaultForm from "../components/NewFaultForm/NewFaultForm";
 import CMFormList from "../components/CMFormList/CMFormList";
 
-import { getEquipment } from "../Utils/equipmentUtils";
-import { getDepartments } from "../Utils/departmentUtils";
+import useDepartmentData  from "../Hooks/useDepartmentData";
 
 import {
   getCMFaults,
@@ -19,18 +18,28 @@ import "./CM.css";
 function CM() {
   const navigate = useNavigate();
 
+  const { equipment, departments } = useDepartmentData();
+
   const [faults, setFaults] = useState([]);
-  const [equipment, setEquipment] = useState([]);
-  const [departments, setDepartments] = useState([]);
 
   const [showFaultForm, setShowFaultForm] = useState(false);
 
+  // Load CM faults from Backend
   useEffect(() => {
-    setFaults(getCMFaults());
-    setEquipment(getEquipment());
-    setDepartments(getDepartments());
+    async function loadFaults() {
+      try {
+        const data = await getCMFaults();
+        setFaults(data);
+      } catch (error) {
+        console.log("Error loading CM faults:", error);
+        alert("Failed to load CM faults.");
+      }
+    }
+
+    loadFaults();
   }, []);
 
+  // CM Summary
   const openFaults = faults.filter(
     (fault) => fault.status === "Open"
   ).length;
@@ -49,25 +58,45 @@ function CM() {
       fault.status === "In Progress"
   );
 
-  function handleAddFault(newFault) {
-    const updatedFaults = addCMFault(faults, newFault);
+  // Add new CM fault
+  async function handleAddFault(newFault) {
+    try {
+      await addCMFault(newFault);
 
-    setFaults(updatedFaults);
+      const updatedFaults = await getCMFaults();
+      setFaults(updatedFaults);
+
+      return true;
+    } catch (error) {
+      console.log("Error adding CM fault:", error);
+      alert("Failed to add CM fault.");
+
+      return false;
+    }
   }
 
-  function handleStartRepair(fault) {
-    const updatedFaults = updateCMFault(
-      faults,
-      fault.id,
-      {
-        status: "In Progress",
-        report: fault.report
-      }
-    );
+  // Start repair
+  async function handleStartRepair(fault) {
+    try {
+      const updatedFault = await updateCMFault(
+        fault.id,
+        {
+          status: "In Progress"
+        }
+      );
 
-    setFaults(updatedFaults);
+      setFaults((previousFaults) =>
+        previousFaults.map((item) =>
+          item.id === fault.id ? updatedFault : item
+        )
+      );
+    } catch (error) {
+      console.log("Error starting repair:", error);
+      alert("Failed to start repair.");
+    }
   }
 
+  // Open repair report
   function handleOpenReport(fault) {
     navigate(`/cm-report/${fault.id}`);
   }

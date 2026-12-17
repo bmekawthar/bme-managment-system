@@ -6,7 +6,6 @@ import ConfirmationModal from "../components/ConfirmationModal/ConfirmationModal
 import UseInventoryForm from "../components/UseInventoryForm/UseInventoryForm";
 
 import { getDepartments } from "../Utils/departmentUtils";
-import { getEquipment, saveEquipment } from "../Utils/equipmentUtils";
 
 import "./Inventory.css";
 
@@ -17,7 +16,7 @@ function Inventory() {
   });
 
   const [departments] = useState(() => getDepartments());
-  const [equipment] = useState(() => getEquipment());
+  const [equipment] = useState([]);
 
   const [search, setSearch] = useState("");
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -92,16 +91,6 @@ function Inventory() {
       }
     }
 
-    const savedEquipment = getEquipment();
-
-    const selectedEquipment = savedEquipment.find(
-      (item) => String(item.id) === String(usageData.equipmentId)
-    );
-
-    if (!selectedEquipment) {
-      return;
-    }
-
     const updatedItems = inventoryItems.map((item, index) => {
       if (index === itemIndex) {
         return {
@@ -114,33 +103,8 @@ function Inventory() {
       return item;
     });
 
-    const updatedEquipment = savedEquipment.map((item) => {
-      if (String(item.id) === String(usageData.equipmentId)) {
-        const usageRecord = {
-          itemName: selectedItem.name,
-          condition: selectedItem.condition,
-          quality: selectedItem.quality,
-          quantity: usedQuantity,
-          usageDate: usageData.usageDate,
-          reason: usageData.reason,
-          departmentName: usageData.departmentName,
-          equipmentName: item.equipmentName,
-          equipmentCode: item.equipmentCode,
-        };
-
-        const usageHistory = item.usageHistory
-          ? item.usageHistory.concat(usageRecord)
-          : [usageRecord];
-
-        return { ...item, usageHistory: usageHistory };
-      }
-
-      return item;
-    });
-
     setInventoryItems(updatedItems);
     localStorage.setItem("inventoryItems", JSON.stringify(updatedItems));
-    saveEquipment(updatedEquipment);
     setSelectedUseItem(null);
   };
 

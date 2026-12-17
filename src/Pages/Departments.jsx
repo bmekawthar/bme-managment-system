@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { format } from "date-fns";
 
 import Header from "../components/Header/Header";
@@ -17,7 +17,7 @@ import useTransferActions from "../Hooks/useTransferActions";
 
 import {
   addDepartment,
-  saveDepartments,
+  getDepartments
 } from "../Utils/departmentUtils";
 
 import {
@@ -31,6 +31,7 @@ import "./Departments.css";
 
 function Departments() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const {
     departments,
@@ -76,7 +77,6 @@ function Departments() {
     handleSaveEquipment,
     handleDeleteEquipment,
   } = useEquipmentActions({
-    equipment,
     setEquipment,
     newEquipment,
     editingEquipmentId,
@@ -99,15 +99,40 @@ function Departments() {
     resetTransferForm,
   });
 
-  const handleAddDepartment = () => {
-    const updatedDepartments = addDepartment(departments, newDepartment);
+  // Restore Selected Department
+  const departmentId = searchParams.get("departmentId");
 
-    if (updatedDepartments === departments) return;
+  useEffect(() => {
+    if (!departmentId) {
+      setSelectedDepartment(null);
+      return;
+    }
 
-    setDepartments(updatedDepartments);
-    saveDepartments(updatedDepartments);
-    setNewDepartment("");
-    setShowForm(false);
+    if (departments.length === 0) return;
+
+    const department = departments.find(
+      (item) => String(item._id) === String(departmentId)
+    );
+
+    setSelectedDepartment(department || null);
+  }, [departmentId, departments]);
+
+  // Add Department
+  const handleAddDepartment = async () => {
+    if (!newDepartment.trim()) return;
+
+    try {
+      await addDepartment(newDepartment);
+
+      const updatedDepartments = await getDepartments();
+
+      setDepartments(updatedDepartments);
+      setNewDepartment("");
+      setShowForm(false);
+
+    } catch (error) {
+      console.log(error.response ? error.response.data : error);
+    }
   };
 
   const handleConfirmDelete = () => {
@@ -126,36 +151,64 @@ function Departments() {
     }
   };
 
+  // Select Department
+  const handleSelectDepartment = (department) => {
+    setSelectedDepartment(department);
+
+    setSearchParams({
+      departmentId: department._id,
+    });
+  };
+
+  // Back to Departments
+  const handleBackToDepartments = () => {
+    setSelectedDepartment(null);
+    setSearchParams({});
+    resetEquipmentForm();
+  };
+
+  // Favorites
   const handleFavorite = (equipmentId) => {
     const existingFavorite = favorites.find(
-      (id) => id === equipmentId
+      (item) => item.id === equipmentId
     );
 
     if (existingFavorite !== undefined) {
       removeFavorite(equipmentId);
 
       const updatedFavorites = favorites.filter(
-        (id) => id !== equipmentId
+        (item) => item.id !== equipmentId
       );
 
       setFavorites(updatedFavorites);
     } else {
       addToFavorites(equipmentId);
 
-      const updatedFavorites = favorites.concat(equipmentId);
+      const updatedFavorites = favorites.concat({
+        id: equipmentId,
+      });
+
       setFavorites(updatedFavorites);
     }
   };
 
   const selectedEquipment = selectedDepartment
     ? equipment.filter(
-        (item) => item.departmentId === selectedDepartment.id
+        (item) =>
+          String(item.departmentId?._id || item.departmentId) ===
+          String(selectedDepartment._id)
       )
     : [];
 
+  // Open Equipment Details
   const openEquipmentDetails = (item) => {
-    navigate("/equipment-details", {
-      state: { equipment: item },
+    navigate(`/equipment-details?id=${item._id}`, {
+      state: {
+        equipment: {
+          ...item,
+          departmentName: selectedDepartment.name,
+        },
+      },
     });
   };
 
@@ -172,8 +225,8 @@ function Departments() {
               {departments.map((department) => (
                 <div
                   className="department-box"
-                  key={department.id}
-                  onClick={() => setSelectedDepartment(department)}
+                  key={department._id}
+                  onClick={() => handleSelectDepartment(department)}
                 >
                   {department.name}
                 </div>
@@ -206,10 +259,7 @@ function Departments() {
             <div className="equipment-header-row">
               <button
                 className="back-button"
-                onClick={() => {
-                  setSelectedDepartment(null);
-                  resetEquipmentForm();
-                }}
+                onClick={handleBackToDepartments}
               >
                 Back to Departments
               </button>
@@ -252,12 +302,14 @@ function Departments() {
               ) : (
                 selectedEquipment.map((item) => (
                   <EquipmentCard
-                    key={item.id}
+                    key={item._id}
                     item={item}
                     isFavorite={
-                      favorites.find((id) => id === item.id) !== undefined
+                      favorites.find(
+                        (favorite) => favorite.id === item._id
+                      ) !== undefined
                     }
-                    lastTransfer={getLastTransfer(transfers, item.id)}
+                    lastTransfer={getLastTransfer(transfers, item._id)}
                     onOpen={openEquipmentDetails}
                     onEdit={openEditEquipmentForm}
                     onDelete={setEquipmentToDelete}

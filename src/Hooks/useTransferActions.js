@@ -1,5 +1,3 @@
-import { saveEquipment } from "../Utils/equipmentUtils";
-
 import {
   addTransfer,
   saveTransfers,
@@ -57,7 +55,6 @@ function useTransferActions({
     const updatedTransfers = addTransfer(transfers, transferRecord);
 
     setEquipment(updatedEquipment);
-    saveEquipment(updatedEquipment);
 
     setTransfers(updatedTransfers);
     saveTransfers(updatedTransfers);

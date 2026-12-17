@@ -1,8 +1,9 @@
-import { saveEquipment } from "../Utils/equipmentUtils";
+import axios from "axios";
 import { removeFavorite } from "../Utils/favoriteUtils";
 
+const REACT_APP_API_URL = "http://localhost:3000";
+
 function useEquipmentActions({
-  equipment,
   setEquipment,
   newEquipment,
   editingEquipmentId,
@@ -11,45 +12,99 @@ function useEquipmentActions({
   favorites,
   setFavorites,
 }) {
-  const handleSaveEquipment = () => {
-    let updatedEquipment;
-
-    if (editingEquipmentId !== null) {
-      updatedEquipment = equipment.map((item) =>
-        item.id === editingEquipmentId
-          ? { ...item, ...newEquipment }
-          : item
-      );
-    } else {
-      const equipmentItem = {
+  // Save Equipment
+  const handleSaveEquipment = async () => {
+    try {
+      const equipmentData = {
         ...newEquipment,
-        id: Date.now(),
-        departmentId: selectedDepartment.id,
-        departmentName: selectedDepartment.name,
+        departmentId: selectedDepartment._id,
       };
 
-      updatedEquipment = equipment.concat(equipmentItem);
-    }
+      // Remove fields that are not part of the Equipment model
+      delete equipmentData._id;
+      delete equipmentData.createdAt;
+      delete equipmentData.updatedAt;
+      delete equipmentData.departmentName;
 
-    setEquipment(updatedEquipment);
-    saveEquipment(updatedEquipment);
-    resetEquipmentForm();
+      // Handle optional fields
+      if (equipmentData.equipmentCost === "") {
+        delete equipmentData.equipmentCost;
+      } else {
+        equipmentData.equipmentCost = Number(
+          equipmentData.equipmentCost
+        );
+      }
+
+      if (equipmentData.warrantyExpiryDate === "") {
+        delete equipmentData.warrantyExpiryDate;
+      }
+
+      if (editingEquipmentId !== null) {
+        await axios.put(
+          `${REACT_APP_API_URL}/api/equipment/updateEquipment/${editingEquipmentId}`,
+          equipmentData,
+          {
+            withCredentials: true
+          }
+        );
+      } else {
+        await axios.post(
+          `${REACT_APP_API_URL}/api/equipment/addEquipment`,
+          equipmentData,
+          {
+            withCredentials: true
+          }
+        );
+      }
+
+      // Reload Equipment from Database
+      const equipmentResponse = await axios.get(
+        `${REACT_APP_API_URL}/api/equipment/getEquipments`,
+        {
+          withCredentials: true
+        }
+      );
+
+      setEquipment(equipmentResponse.data.equipments);
+      resetEquipmentForm();
+
+    } catch (error) {
+      console.log(error.response ? error.response.data : error);
+    }
   };
 
-  const handleDeleteEquipment = (equipmentId) => {
-    const updatedEquipment = equipment.filter(
-      (item) => item.id !== equipmentId
-    );
+  // Delete Equipment
+  const handleDeleteEquipment = async (equipmentId) => {
+    try {
+      await axios.delete(
+        `${REACT_APP_API_URL}/api/equipment/deleteEquipment/${equipmentId}`,
+        {
+          withCredentials: true
+        }
+      );
 
-    setEquipment(updatedEquipment);
-    saveEquipment(updatedEquipment);
-    removeFavorite(equipmentId);
+      // Reload Equipment from Database
+      const equipmentResponse = await axios.get(
+        `${REACT_APP_API_URL}/api/equipment/getEquipments`,
+        {
+          withCredentials: true
+        }
+      );
 
-    const updatedFavorites = favorites.filter(
-      (id) => id !== equipmentId
-    );
+      setEquipment(equipmentResponse.data.equipments);
 
-    setFavorites(updatedFavorites);
+      // Remove deleted Equipment from Favorites
+      removeFavorite(equipmentId);
+
+      const updatedFavorites = favorites.filter(
+        (item) => String(item.id) !== String(equipmentId)
+      );
+
+      setFavorites(updatedFavorites);
+
+    } catch (error) {
+      console.log(error.response ? error.response.data : error);
+    }
   };
 
   return {

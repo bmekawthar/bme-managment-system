@@ -8,11 +8,8 @@ function PMCalendarSection({
   handleSelectedDate,
   selectedDateSchedules,
   getScheduleStatus,
-  handleCompletePM,
   handleViewRecords,
-  handleViewDetails,
-  isScheduleCompleted,
-  hasCurrentRecord
+  handleViewDetails
 }) {
   return (
     <section className="pm-calendar-section">
@@ -29,11 +26,8 @@ function PMCalendarSection({
         <PMList
           schedules={selectedDateSchedules}
           getScheduleStatus={getScheduleStatus}
-          handleCompletePM={handleCompletePM}
           handleViewRecords={handleViewRecords}
           handleViewDetails={handleViewDetails}
-          isScheduleCompleted={isScheduleCompleted}
-          hasCurrentRecord={hasCurrentRecord}
         />
       </div>
     </section>

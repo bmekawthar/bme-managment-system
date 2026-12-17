@@ -1,57 +1,59 @@
-const CM_STORAGE_KEY = "cmFaults";
+import axios from "axios";
 
-export function getCMFaults() {
-  const savedFaults = localStorage.getItem(CM_STORAGE_KEY);
+// Backend URL
+const REACT_APP_API_URL = "http://localhost:3000";
 
-  if (savedFaults) {
-    return JSON.parse(savedFaults);
-  }
-
-  return [];
-}
-
-export function saveCMFaults(faults) {
-  localStorage.setItem(
-    CM_STORAGE_KEY,
-    JSON.stringify(faults)
-  );
-}
-
-export function addCMFault(faults, newFault) {
-  const fault = {
-    id: faults.length + 1,
-    equipmentId: newFault.equipmentId,
-    equipmentName: newFault.equipmentName,
-    equipmentCode: newFault.equipmentCode,
-    department: newFault.department,
-    faultDescription: newFault.faultDescription,
-    reportedDate: newFault.reportedDate,
-    reportedBy: newFault.reportedBy,
-    assignedEngineer: newFault.assignedEngineer,
-    status: "Open",
-    report: null
+// Format CM data for frontend
+function formatCMFault(fault) {
+  return {
+    ...fault,
+    id: fault._id,
+    equipmentName: fault.equipment?.equipmentName || "",
+    equipmentCode: fault.equipment?.equipmentCode || "",
+    department: fault.equipment?.departmentId?.name || ""
   };
-
-  const updatedFaults = faults.concat(fault);
-
-  saveCMFaults(updatedFaults);
-
-  return updatedFaults;
 }
 
-export function updateCMFault(faults, faultId, updatedData) {
-  const updatedFaults = faults.map((fault) => {
-    if (fault.id === faultId) {
-      return {
-        ...fault,
-        ...updatedData
-      };
+// Get all CM faults
+export async function getCMFaults() {
+  const response = await axios.get(
+    `${REACT_APP_API_URL}/api/cm/getCMs`,
+    {
+      withCredentials: true
     }
+  );
 
-    return fault;
-  });
+  return response.data.cms.map(formatCMFault);
+}
 
-  saveCMFaults(updatedFaults);
+// Add new CM fault
+export async function addCMFault(newFault) {
+  const response = await axios.post(
+    `${REACT_APP_API_URL}/api/cm/createCM`,
+    {
+      equipmentId: newFault.equipmentId,
+      faultDescription: newFault.faultDescription,
+      reportedDate: newFault.reportedDate,
+      reportedBy: newFault.reportedBy,
+      assignedEngineer: newFault.assignedEngineer
+    },
+    {
+      withCredentials: true
+    }
+  );
 
-  return updatedFaults;
+  return response.data.cm;
+}
+
+// Update CM fault
+export async function updateCMFault(faultId, updatedData) {
+  const response = await axios.put(
+    `${REACT_APP_API_URL}/api/cm/updateCM/${faultId}`,
+    updatedData,
+    {
+      withCredentials: true
+    }
+  );
+
+  return formatCMFault(response.data.cm);
 }

@@ -3,11 +3,8 @@ import "./PMList.css";
 function PMList({
   schedules,
   getScheduleStatus,
-  handleCompletePM,
   handleViewRecords,
-  handleViewDetails,
-  isScheduleCompleted,
-  hasCurrentRecord
+  handleViewDetails
 }) {
   return (
     <section className="pm-list-section">
@@ -37,8 +34,6 @@ function PMList({
             <tbody>
               {schedules.map((schedule) => {
                 const status = getScheduleStatus(schedule);
-                const completed = isScheduleCompleted(schedule);
-                const recordSaved = hasCurrentRecord(schedule);
 
                 let intervalName = schedule.pmInterval;
 
@@ -92,19 +87,6 @@ function PMList({
                           onClick={() => handleViewRecords(schedule)}
                         >
                           Records
-                        </button>
-
-                        <button
-                          type="button"
-                          className={
-                            completed
-                              ? "pm-completed-button"
-                              : "pm-complete-button"
-                          }
-                          onClick={() => handleCompletePM(schedule)}
-                          disabled={completed || !recordSaved}
-                        >
-                          {completed ? "Completed ✓" : "Complete PM"}
                         </button>
 
                         <button

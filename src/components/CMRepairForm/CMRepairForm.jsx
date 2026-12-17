@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getCMFaults, updateCMFault } from "../../Utils/cmUtils";
+import { updateCMFault } from "../../Utils/cmUtils";
+
 import "./CMRepairForm.css";
 
 function CMRepairForm({ selectedFault }) {
@@ -23,6 +24,7 @@ function CMRepairForm({ selectedFault }) {
     }
   ]);
 
+  // Spare Parts
   function handleSparePartChange(index, field, value) {
     const updatedParts = spareParts.map((part, i) => {
       if (i === index) {
@@ -54,7 +56,8 @@ function CMRepairForm({ selectedFault }) {
     setSpareParts(updatedParts);
   }
 
-  function handleSubmit(event) {
+  // Submit Repair Report
+  async function handleSubmit(event) {
     event.preventDefault();
 
     if (!selectedFault) {
@@ -140,14 +143,21 @@ function CMRepairForm({ selectedFault }) {
       completionDate: completionDate
     };
 
-    const faults = getCMFaults();
+    // Save report in Backend
+    try {
+      await updateCMFault(selectedFault.id, {
+        status: "Completed",
+        report: report
+      });
 
-    updateCMFault(faults, selectedFault.id, {
-      status: "Completed",
-      report: report
-    });
-
-    navigate("/cm-history");
+      navigate("/cm-history");
+    } catch (error) {
+      console.log("Error saving CM report:", error);
+      alert(
+        error.response?.data?.message ||
+        "Failed to save CM report."
+      );
+    }
   }
 
   if (!selectedFault) {

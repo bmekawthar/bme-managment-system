@@ -48,10 +48,14 @@ form input:focus {
   background-color: #ffffff;
 }
 
-form p {
+form p:not(.signup-link) {
   margin: 10px 0 18px;
-  color: #d9534f;
-  font-size: 14px;
+  padding: 10px 12px;
+  color: #b54747;
+  background-color: #fff5f5;
+  border: 1px solid #f2d6d6;
+  border-radius: 7px;
+  font-size: 13px;
 }
 
 form button {
@@ -75,4 +79,27 @@ form button:disabled {
   background-color: #c7afd9;
   border-color: #c7afd9;
   cursor: not-allowed;
+}
+
+/* Sign Up Link */
+
+form .signup-link {
+  margin: 22px 0 0;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #34445a;
+  font-size: 14px;
+  text-align: center;
+}
+
+form .signup-link a {
+  color: #9165b5;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+form .signup-link a:hover {
+  color: #75499a;
+  text-decoration: underline;
 }

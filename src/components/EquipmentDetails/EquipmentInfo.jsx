@@ -6,6 +6,11 @@ function EquipmentInfo({ equipment }) {
     return <p>Equipment information is not available.</p>;
   }
 
+  const departmentName =
+    equipment.departmentName ||
+    equipment.departmentId?.name ||
+    "Not provided";
+
   const fieldGroups = [
     {
       title: "Equipment Identification",
@@ -87,9 +92,7 @@ function EquipmentInfo({ equipment }) {
             {group.department && (
               <div className="equipment-info-item">
                 <span>Department</span>
-                <p>
-                  {equipment.departmentName || "Not provided"}
-                </p>
+                <p>{departmentName}</p>
               </div>
             )}
 

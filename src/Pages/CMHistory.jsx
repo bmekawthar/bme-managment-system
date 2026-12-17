@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Footer from "../components/Footer/Footer";
+import CMRecordCard from "../components/CMRecordCard/CMRecordCard";
 import { getCMFaults } from "../Utils/cmUtils";
 
 import "./CMHistory.css";
@@ -11,34 +12,31 @@ function CMHistory() {
 
   const [completedFaults, setCompletedFaults] = useState([]);
 
-  // Load completed repair reports
+  // Load completed repair reports from Backend
   useEffect(() => {
-    const faults = getCMFaults();
+    async function loadCompletedFaults() {
+      try {
+        const faults = await getCMFaults();
 
-    const completed = faults.filter(
-      (fault) => fault.status === "Completed" && fault.report !== null
-    );
+        const completed = faults.filter(
+          (fault) => fault.status === "Completed" && fault.report !== null
+        );
 
-    completed.sort((first, second) => {
-      const firstDate = first.report.completionDate.split("/");
-      const secondDate = second.report.completionDate.split("/");
+        completed.sort((first, second) => {
+          return (
+            new Date(second.report.completionDate) -
+            new Date(first.report.completionDate)
+          );
+        });
 
-      const firstValue = new Date(
-        Number(firstDate[2]),
-        Number(firstDate[1]) - 1,
-        Number(firstDate[0])
-      );
+        setCompletedFaults(completed);
+      } catch (error) {
+        console.log("Error loading CM history:", error);
+        alert("Failed to load repair history.");
+      }
+    }
 
-      const secondValue = new Date(
-        Number(secondDate[2]),
-        Number(secondDate[1]) - 1,
-        Number(secondDate[0])
-      );
-
-      return secondValue - firstValue;
-    });
-
-    setCompletedFaults(completed);
+    loadCompletedFaults();
   }, []);
 
   return (
@@ -81,187 +79,9 @@ function CMHistory() {
             </div>
           ) : (
             <div className="cm-page-record-list">
-
               {completedFaults.map((fault) => (
-                <article className="cm-page-record-card" key={fault.id}>
-
-                  {/* Equipment Information */}
-                  <div className="cm-page-equipment-info">
-                    <div className="cm-page-equipment-heading">
-                      <span className="cm-page-section-label">
-                        EQUIPMENT INFORMATION
-                      </span>
-
-                      <h3>{fault.equipmentName}</h3>
-                    </div>
-
-                    <div className="cm-page-equipment-details">
-                      <div>
-                        <span>Equipment Code</span>
-                        <strong>{fault.equipmentCode}</strong>
-                      </div>
-
-                      <div>
-                        <span>Department</span>
-                        <strong>{fault.department}</strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Repair Completion Date */}
-                  <div className="cm-page-record-date">
-                    <span>REPAIR COMPLETION DATE</span>
-                    <strong>{fault.report.completionDate}</strong>
-                  </div>
-
-                  {/* Report Summary */}
-                  <div className="cm-page-record-summary">
-                    <div className="cm-page-summary-item">
-                      <span>Reported Date</span>
-                      <strong>{fault.reportedDate}</strong>
-                    </div>
-
-                    <div className="cm-page-summary-item">
-                      <span>Overall Result</span>
-                      <strong
-                        className={
-                          fault.report.overallResult === "Satisfactory"
-                            ? "cm-page-result-good"
-                            : "cm-page-result-follow"
-                        }
-                      >
-                        {fault.report.overallResult}
-                      </strong>
-                    </div>
-                  </div>
-
-                  {/* Report Details */}
-                  <div className="cm-page-report-body">
-
-                    {/* Fault Information */}
-                    <div className="cm-page-record-group">
-                      <h4>Fault Information</h4>
-
-                      <div className="cm-page-record-grid">
-                        <div className="cm-page-record-item full-width">
-                          <span>Fault Description</span>
-                          <strong>{fault.faultDescription}</strong>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Repair Information */}
-                    <div className="cm-page-record-group">
-                      <h4>Repair Information</h4>
-
-                      <div className="cm-page-record-grid">
-                        <div className="cm-page-record-item">
-                          <span>Assigned Engineer</span>
-                          <strong>{fault.assignedEngineer}</strong>
-                        </div>
-
-                        <div className="cm-page-record-item">
-                          <span>Performed By</span>
-                          <strong>{fault.report.performedBy}</strong>
-                        </div>
-
-                        <div className="cm-page-record-item full-width">
-                          <span>Equipment Received By</span>
-                          <strong>
-                            {fault.report.equipmentReceivedBy || "Not specified"}
-                          </strong>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Inspection and Corrective Actions */}
-                    <div className="cm-page-record-group">
-                      <h4>Inspection & Corrective Actions</h4>
-
-                      <div className="cm-page-record-grid">
-                        <div className="cm-page-record-item full-width">
-                          <span>Inspection and Diagnosis</span>
-                          <strong>{fault.report.inspectionDiagnosis}</strong>
-                        </div>
-
-                        <div className="cm-page-record-item full-width">
-                          <span>Corrective Actions</span>
-                          <strong>{fault.report.correctiveActions}</strong>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Spare Parts */}
-                    <div className="cm-page-record-group">
-                      <h4>Replaced Spare Parts</h4>
-
-                      {!fault.report.spareParts ||
-                      fault.report.spareParts.length === 0 ? (
-                        <div className="cm-page-empty-parts">
-                          No spare parts replaced.
-                        </div>
-                      ) : (
-                        <div className="cm-page-parts-list">
-                          {fault.report.spareParts.map((part, index) => (
-                            <div className="cm-page-part-card" key={index}>
-                              <div className="cm-page-record-grid">
-                                <div className="cm-page-record-item">
-                                  <span>Part Name</span>
-                                  <strong>{part.partName}</strong>
-                                </div>
-
-                                <div className="cm-page-record-item">
-                                  <span>Part Number</span>
-                                  <strong>{part.partNumber || "Not specified"}</strong>
-                                </div>
-
-                                <div className="cm-page-record-item">
-                                  <span>Quantity</span>
-                                  <strong>{part.quantity}</strong>
-                                </div>
-
-                                <div className="cm-page-record-item">
-                                  <span>Unit Cost</span>
-                                  <strong>{part.unitCost}</strong>
-                                </div>
-
-                                <div className="cm-page-record-item full-width">
-                                  <span>Total Cost</span>
-                                  <strong>{part.totalCost}</strong>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="cm-page-total-cost">
-                        <span>Total Spare Parts Cost</span>
-                        <strong>{fault.report.totalPartsCost}</strong>
-                      </div>
-                    </div>
-
-                    {/* Recommendations and Notes */}
-                    <div className="cm-page-record-group">
-                      <h4>Recommendations & Additional Notes</h4>
-
-                      <div className="cm-page-record-grid">
-                        <div className="cm-page-record-item full-width">
-                          <span>Recommendations</span>
-                          <strong>{fault.report.recommendations || "None"}</strong>
-                        </div>
-
-                        <div className="cm-page-record-item full-width">
-                          <span>Additional Notes</span>
-                          <strong>{fault.report.additionalNotes || "None"}</strong>
-                        </div>
-                      </div>
-                    </div>
-
-                  </div>
-                </article>
+                <CMRecordCard key={fault.id} fault={fault} />
               ))}
-
             </div>
           )}
         </section>

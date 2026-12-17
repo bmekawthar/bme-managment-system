@@ -1,18 +1,64 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+
 import { getCMFaults } from "../Utils/cmUtils";
 import CMRepairForm from "../components/CMRepairForm/CMRepairForm";
 import Footer from "../components/Footer/Footer";
+
 import "./CMReport.css";
 
 function CMReport() {
   const { faultId } = useParams();
   const navigate = useNavigate();
 
-  const faults = getCMFaults();
+  const [selectedFault, setSelectedFault] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const selectedFault = faults.find(
-    (fault) => fault.id === Number(faultId)
-  );
+  // Load selected fault from Backend
+  useEffect(() => {
+    async function loadFault() {
+      try {
+        const faults = await getCMFaults();
+
+        const fault = faults.find(
+          (item) => String(item.id) === String(faultId)
+        );
+
+        setSelectedFault(fault || null);
+      } catch (error) {
+        console.log("Error loading CM fault:", error);
+        alert("Failed to load repair report.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadFault();
+  }, [faultId]);
+
+  if (loading) {
+    return (
+      <>
+        <main className="cm-report-page">
+          <button
+            className="cm-report-back-button"
+            onClick={() => navigate("/cm")}
+          >
+            ← Back to CM
+          </button>
+
+          <div className="cm-report-header">
+            <h1>Repair Report</h1>
+            <p>Corrective Maintenance Report</p>
+          </div>
+
+          <h2>Loading fault details...</h2>
+        </main>
+
+        <Footer />
+      </>
+    );
+  }
 
   if (!selectedFault) {
     return (
