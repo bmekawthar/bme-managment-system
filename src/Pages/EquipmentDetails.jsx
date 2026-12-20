@@ -11,7 +11,7 @@ import { getPMRecords } from "../Utils/pmUtils";
 
 import "./EquipmentDetails.css";
 
-const REACT_APP_API_URL = "http://localhost:3000";
+const REACT_APP_API_URL = "https://bme-managment-system.onrender.com";
 
 function EquipmentDetails() {
   const location = useLocation();

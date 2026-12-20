@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./LoginForm.css";
 
-const REACT_APP_API_URL = "http://localhost:3000";
+const REACT_APP_API_URL = "https://bme-managment-system.onrender.com";
 
 export default function LoginForm() {
   const [values, setValues] = useState({

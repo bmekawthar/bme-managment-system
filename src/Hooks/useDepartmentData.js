@@ -5,7 +5,7 @@ import { getDepartments } from "../Utils/departmentUtils";
 import { getFavorites } from "../Utils/favoriteUtils";
 import { getTransfers } from "../Utils/transferUtils";
 
-const REACT_APP_API_URL = "http://localhost:3000";
+const REACT_APP_API_URL = "https://bme-managment-system.onrender.com";
 
 function useDepartmentData() {
   const [departments, setDepartments] = useState([]);

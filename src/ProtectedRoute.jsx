@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import axios from "axios";
 
-const REACT_APP_API_URL = "http://localhost:3000";
+const REACT_APP_API_URL = "https://bme-managment-system.onrender.com";
 
 function ProtectedRoute() {
   const [isAuthenticated, setIsAuthenticated] = useState(null);

@@ -2,7 +2,7 @@ import { useState } from "react";
 import axios from "axios";
 import "./InviteEngineer.css";
 
-const REACT_APP_API_URL = "http://localhost:3000";
+const REACT_APP_API_URL = "https://bme-managment-system.onrender.com";
 
 export default function InviteEngineer() {
   const [invitationCode, setInvitationCode] = useState("");

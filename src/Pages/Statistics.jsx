@@ -7,7 +7,7 @@ import { getEquipment } from "../Utils/equipmentUtils";
 
 import "./Statistics.css";
 
-const REACT_APP_API_URL = "http://localhost:3000";
+const REACT_APP_API_URL = "https://bme-managment-system.onrender.com";
 
 export default function Statistics() {
   const navigate = useNavigate();
