@@ -1,92 +1,189 @@
-#  Hospital Management System
-A web-based hospital equipment management system designed to organize medical equipment, departments, inventory, and maintenance activities.
+# BME Management System
+
+A web-based system for managing biomedical equipment, hospital departments, and maintenance activities.
+
+It helps organize equipment records, track equipment status, and manage preventive and corrective maintenance.
+
+The system aims to improve equipment tracking and support efficient maintenance workflows in healthcare facilities.
+
 ## Table of Contents
-- Features
-- Demo
-- Installation
-- Usage
-- Technologies
-- Project Structure
-- API Reference
-- Contributing
-- License
-- Contact
-- Acknowledgments
 
-- ## Features
+- [Features](#features)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Technologies](#technologies)
+- [Project Structure](#project-structure)
+- [Contact](#contact)
+- [Acknowledgments](#acknowledgments)
 
-- **Equipment Management:** Manage medical equipment information, specifications, status, and location.
-- **Department Management:** Organize hospital departments and their assigned equipment.
-- **Inventory Management:** Track inventory items, quantities, and stock levels.
-- **Preventive Maintenance (PM):** Schedule maintenance activities, monitor due dates, and maintain maintenance records.
-- **Corrective Maintenance (CM):** Report equipment faults, monitor repair progress, and document repair activities.
-- **Equipment Transfers:** Track equipment movements between hospital departments.
-- **Flagged Equipment:** Mark and access important equipment for quick reference.
-- **Statistics :** Monitor equipment statistics .
+## Features
+
+### 1. User Management
+- User registration and login.
+- Administrator and Engineer roles.
+- Invitation-based engineer registration.
+- Protected access using cookie-based authentication.
+
+### 2. Department Management
+- Add and view hospital departments.
+- Assign equipment to departments.
+
+### 3. Equipment Management
+- Register and update equipment information.
+- Track equipment status and location.
+- View equipment details.
+
+### 4. Preventive Maintenance (PM)
+- Create maintenance schedules.
+- Set maintenance intervals and due dates.
+- Assign engineers.
+- Record inspections and maintenance activities.
+
+### 5. Corrective Maintenance (CM)
+- Report equipment faults.
+- Track repair progress.
+- Record diagnoses and corrective actions.
+- Document spare parts and repair costs.
+- View maintenance history.
+
+### 6. Additional Modules
+- Inventory management.
+- Equipment transfers between departments.
+- Equipment statistics.
+- Flagged equipment for quick access.
+
 
 ## Installation
 
 ### Prerequisites
+- Node.js and npm
+- MongoDB
 
-- Node.js
-- npm
+### 1. Clone the Repository
 
-### Steps
+```bash
+git clone https://github.com/bmekawthar/bme-managment-system.git
+cd bme-managment-system
+```
 
-1. Clone the repository:
+### 2. Install Frontend Dependencies
 
-   ```bash
-   git clone https://github.com/bmekawthar/bme-managment-system.git
-   ```
+```bash
+npm install
+```
 
-2. Navigate to the project directory:
+### 3. Install Backend Dependencies
 
-   ```bash
-   cd bme-managment-system
-   ```
+```bash
+cd backend
+npm install
+```
 
-3. Install dependencies:
+### 4. Configure Environment Variables
 
-   ```bash
-   npm install
-   ```
+Create a `.env` file inside the `backend` folder:
 
-4. Start the development server:
+```env
+JWT_SECRET=your_jwt_secret
+ADMIN_EMAIL=your_admin_email
+ADMIN_PASSWORD=your_admin_password
+```
 
-   ```bash
-   npm run dev
-   ```
+Keep your environment variables private. Never upload the `.env` file to GitHub.
+
+### 5. Configure MongoDB
+
+Make sure MongoDB is running locally.
+
+The database connection is currently configured in:
+
+`backend/Config/db.js`
+
+### 6. Create the Administrator Account
+
+From the `backend` folder, run this command once during the initial setup:
+
+```bash
+node createAdmin.js
+```
+
+### 7. Start the Backend
+
+From the `backend` folder:
+
+```bash
+node app.js
+```
+
+### 8. Start the Frontend
+
+Open a new terminal in the project root:
+
+```bash
+npm run dev
+```
+
+Open the application at:
+
+`http://localhost:5173`
 
 ## Usage
 
-The BME Management System provides an intuitive interface for managing biomedical equipment and related activities.
-
-Users can navigate through the different sections, interact with dedicated forms, access stored information, and monitor ongoing operations through an organized workflow.
+1. Log in as an Administrator or Engineer.
+2. Administrators can generate invitation codes for new engineers.
+3. Add and manage hospital departments.
+4. Register equipment and assign it to departments.
+5. Create preventive maintenance schedules and records.
+6. Report equipment faults and manage corrective maintenance.
+7. Review equipment information and maintenance history.
 
 ## Technologies
 
-- **React** – Building the user interface.
-- **JavaScript** – Application logic and functionality.
-- **CSS** – Styling and layout.
-- **React Router** – Navigation between pages.
-- **Vite** – Development server and build tool.
-- **Local Storage** – Storing application data in the browser.
-- **date-fns** – Date formatting and calculations.
-- **React Day Picker** – Date selection and calendar functionality.
+### Frontend
+- React.js
+- JavaScript
+- CSS
+- Vite
+- React Router
+- Axios
 
+### Backend
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT
+- bcrypt
+- Cookie Parser
 
+### Development Tools
+- Visual Studio Code
+- Postman
+- MongoDB Compass
+- Git and GitHub
+- Vercel
 
 ## Project Structure
 
 ```text
-bme-hospital/
+bme-managment-system/
+├── backend/
+│   ├── Config/
+│   ├── Controllers/
+│   ├── Middleware/
+│   ├── Models/
+│   ├── Routes/
+│   ├── Services/
+│   ├── Validators/
+│   ├── app.js
+│   └── createAdmin.js
 │
 ├── public/
 ├── src/
 │   ├── components/
 │   ├── hooks/
 │   ├── pages/
-│   ├── utils/
+│   ├── Utils/
 │   ├── App.jsx
 │   └── main.jsx
 │
@@ -95,25 +192,12 @@ bme-hospital/
 └── vite.config.js
 ```
 
-- **components:** Reusable UI components.
-- **hooks:** Custom React hooks.
-- **pages:** Application pages.
-- **utils:** Helper functions and data management logic.
-
-
-
 ## Contact
 
-GitHub: https://github.com/bmekawthar
-
-
-
-
-## Project Link
-
-Repository: https://github.com/bmekawthar/bme-managment-system
-
+- **GitHub:** https://github.com/bmekawthar
+- **Repository:** https://github.com/bmekawthar/bme-managment-system
+- **Frontend Deployment:** https://bme-managment-system.vercel.app
 
 ## Acknowledgments
 
-This project was developed as part of the Biomedical Engineering studies.
+Developed as part of Biomedical Engineering studies, combining engineering knowledge with software development to support medical equipment management and maintenance.
