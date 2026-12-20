@@ -6,14 +6,17 @@ const User = require('./Models/user');
 
 const createAdmin = async () => {
     try {
-        await mongoose.connect('mongodb://localhost:27017/bme_test');
-
+        const connectionString = process.env.CONNECTION_STRING;
         const adminEmail = process.env.ADMIN_EMAIL;
         const adminPassword = process.env.ADMIN_PASSWORD;
 
-        if (!adminPassword || !adminEmail) {
-            throw new Error('Admin environment variables are missing');
+        if (!connectionString || !adminEmail || !adminPassword) {
+            throw new Error('Required environment variables are missing');
         }
+
+        await mongoose.connect(connectionString);
+
+        console.log('Connected to MongoDB Atlas');
 
         const hashedPassword = await bcrypt.hash(adminPassword, 10);
 
@@ -42,6 +45,7 @@ const createAdmin = async () => {
 
     } catch (error) {
         console.log(error.message);
+        process.exitCode = 1;
     } finally {
         await mongoose.connection.close();
     }

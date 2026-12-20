@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 
-mongoose.connect('mongodb://localhost:27017/bme_test');
+const connectionstring = process.env.CONNECTION_STRING;
+
+mongoose.connect(connectionstring);
 
 const db = mongoose.connection;
 

@@ -99,7 +99,7 @@ const loginUserController = async (req, res) => {
 
         res.cookie('token', token, {
             httpOnly: true,
-            sameSite: 'Strict',
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'Strict',
             maxAge: 24 * 60 * 60 * 1000,
             secure: process.env.NODE_ENV === 'production'
         });
@@ -123,7 +123,7 @@ const loginUserController = async (req, res) => {
 const logoutUserController = (req, res) => {
     res.clearCookie('token', {
         httpOnly: true,
-        sameSite: 'Strict',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'Strict',
         secure: process.env.NODE_ENV === 'production'
     });
 
